@@ -1,0 +1,1217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Projeto JOTA — Automação, Desenvolvimento & IA para RPA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070403;
+  --bg-2:#0d0805;
+  --ink:#f4ede2;
+  --ink-dim:#9a8a76;
+  --line:rgba(255,200,140,.08);
+  --accent:#ffffff;
+  --accent-2:#ffffff;
+  --accent-3:#d97706;
+  --glow:0 0 40px rgba(255,181,71,.35), 0 0 120px rgba(217,119,6,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(1200px 700px at 50% 0%, rgba(217,119,6,.18), transparent 60%),
+    radial-gradient(900px 600px at 90% 30%, rgba(255,181,71,.06), transparent 60%),
+    radial-gradient(800px 500px at 10% 70%, rgba(255,140,30,.07), transparent 60%),
+    radial-gradient(1400px 800px at 50% 110%, rgba(120,45,0,.10), transparent 70%),
+    var(--bg);
+  min-height:100vh;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.container{max-width:1200px;margin:0 auto;padding:0 28px}
+
+/* ========== UTILITY BAR (top) ========== */
+.utility-bar{
+  position:fixed;top:0;left:0;right:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;
+  padding:8px 28px;font-size:12.5px;color:var(--ink-dim);
+  background:linear-gradient(180deg, rgba(15,9,5,.95), rgba(15,9,5,.85));
+  border-bottom:1px solid var(--line);
+  backdrop-filter:saturate(160%) blur(14px);
+  -webkit-backdrop-filter:saturate(160%) blur(14px);
+}
+.utility-bar .pulse{
+  width:6px;height:6px;border-radius:50%;background:#ffb547;
+  box-shadow:0 0 8px #ffb547;animation:pulse 1.8s ease-in-out infinite;
+}
+.utility-bar strong{color:var(--ink);font-weight:600}
+.utility-bar .ub-sep{color:var(--ink-dim);opacity:.35}
+.utility-bar .ub-link{color:#ffd27a;font-weight:500;transition:color .25s}
+.utility-bar .ub-link:hover{color:#fff}
+
+/* ========== HEADER ========== */
+.nav{
+  position:fixed;top:36px;left:0;right:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 28px;
+  backdrop-filter:saturate(160%) blur(14px);
+  -webkit-backdrop-filter:saturate(160%) blur(14px);
+  background:linear-gradient(to bottom, rgba(7,4,3,.88), rgba(7,4,3,.45));
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+.brand-mark{
+  width:26px;height:26px;border-radius:7px;
+  background:conic-gradient(from 220deg, #d97706, #ffd27a, #ffb547, #b8550a, #d97706);
+  box-shadow:0 0 24px rgba(255,181,71,.55), inset 0 0 0 1px rgba(255,220,170,.25);
+  position:relative;
+}
+.brand-mark::after{
+  content:"";position:absolute;inset:5px;border-radius:4px;background:#070403;
+}
+.brand-mark::before{
+  content:"J";position:absolute;inset:0;display:grid;place-items:center;
+  font-family:'Inter';font-weight:800;font-size:14px;color:#ffe3b8;z-index:1;
+  text-shadow:0 0 8px rgba(255,181,71,.7);
+}
+.nav-links{display:flex;gap:22px;font-size:13.5px;color:var(--ink-dim)}
+.nav-links a{position:relative;padding:4px 0;transition:color .25s}
+.nav-links a::after{
+  content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;
+  background:linear-gradient(90deg,transparent,#ffb547,transparent);
+  transform:scaleX(0);transform-origin:center;transition:transform .3s ease;
+}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a:hover::after{transform:scaleX(1)}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 18px;border-radius:999px;
+  font-size:14px;font-weight:500;
+  background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.12);
+  transition:transform .25s, box-shadow .25s, border-color .25s;
+}
+.btn:hover{transform:translateY(-1px);border-color:rgba(255,181,71,.45);box-shadow:var(--glow)}
+.btn-primary{
+  background:linear-gradient(135deg,#d97706,#ffb547 60%,#ffd27a);
+  border:none;color:#1a0a00;font-weight:600;
+  box-shadow:0 10px 30px rgba(217,119,6,.45), inset 0 0 0 1px rgba(255,235,200,.35);
+}
+.btn-primary:hover{box-shadow:0 16px 55px rgba(255,140,30,.55), inset 0 0 0 1px rgba(255,245,220,.55)}
+
+/* ========== STAGE (sticky 3D canvas) ========== */
+#stage{
+  position:fixed;inset:0;z-index:0;
+  pointer-events:none;
+}
+.scrim{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 60%, transparent 0%, rgba(7,4,3,.55) 75%, rgba(7,4,3,.9) 100%);
+}
+
+/* ========== CONTENT ========== */
+main{position:relative;z-index:2}
+section{padding:140px 0;position:relative}
+
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  padding-top:200px;padding-bottom:80px;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;border-radius:999px;
+  font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  background:rgba(255,181,71,.06);
+  border:1px solid rgba(255,181,71,.22);
+  color:var(--accent-2);
+  margin-bottom:28px;
+}
+.hero-eyebrow .dot{
+  width:6px;height:6px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 12px var(--accent);
+  animation:pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:.4;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+.hero h1{
+  font-size:clamp(44px,7.2vw,96px);
+  line-height:.96;letter-spacing:-.035em;font-weight:700;
+  max-width:14ch;
+}
+.hero h1 .grad{
+  background:linear-gradient(120deg,#fff 25%, #ffd27a 55%, #ffa015 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p.lede{
+  margin-top:28px;max-width:540px;color:var(--ink-dim);
+  font-size:clamp(15px,1.3vw,18px);line-height:1.6;
+}
+.hero-cta{display:flex;gap:12px;margin-top:40px;flex-wrap:wrap}
+.hero-meta{
+  position:absolute;right:28px;bottom:60px;
+  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-dim);
+  letter-spacing:.2em;text-transform:uppercase;
+  display:flex;flex-direction:column;gap:6px;align-items:flex-end;
+}
+.hero-meta .line{display:flex;align-items:center;gap:8px}
+.hero-meta .pip{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.scroll-cue{
+  position:absolute;left:50%;bottom:36px;transform:translateX(-50%);
+  font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.3em;color:var(--ink-dim);
+  text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:10px;
+  animation:floaty 2.5s ease-in-out infinite;
+}
+.scroll-cue .bar{width:1px;height:36px;background:linear-gradient(to bottom,transparent,var(--accent))}
+@keyframes floaty{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}
+
+/* MORPH STAGE TEXT — appears mid-scroll */
+.morph-stage{
+  min-height:120vh;display:flex;align-items:center;justify-content:center;text-align:center;
+}
+.morph-stage h2{
+  font-size:clamp(36px,5.5vw,72px);font-weight:700;letter-spacing:-.03em;line-height:1;
+  max-width:18ch;margin:0 auto;
+}
+.morph-stage .grad{
+  background:linear-gradient(120deg,#fff,#ffb547);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.morph-stage p{
+  margin-top:24px;color:var(--ink-dim);max-width:560px;margin-left:auto;margin-right:auto;
+  font-size:clamp(15px,1.2vw,18px);line-height:1.6;
+}
+
+/* SERVICES */
+.section-label{
+  display:inline-flex;gap:10px;align-items:center;
+  font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.25em;
+  text-transform:uppercase;color:var(--ink-dim);margin-bottom:24px;
+}
+.section-label::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--accent))}
+.section-title{
+  font-size:clamp(36px,4.5vw,60px);letter-spacing:-.025em;line-height:1.05;
+  font-weight:700;max-width:18ch;
+}
+.section-title .grad{
+  background:linear-gradient(120deg,#fff,#ffb547);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.section-sub{margin-top:18px;color:var(--ink-dim);max-width:580px;font-size:17px;line-height:1.6}
+
+.cards{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:64px;
+}
+.card{
+  position:relative;padding:28px;border-radius:22px;
+  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
+  border:1px solid rgba(255,255,255,.08);
+  backdrop-filter:blur(12px);
+  overflow:hidden;
+  transition:transform .35s, border-color .35s;
+}
+.card:hover{transform:translateY(-4px);border-color:rgba(255,181,71,.3)}
+.card::before{
+  content:"";position:absolute;inset:-1px;border-radius:22px;
+  background:linear-gradient(120deg, transparent 60%, rgba(255,181,71,.2));
+  opacity:0;transition:opacity .35s;pointer-events:none;
+}
+.card:hover::before{opacity:1}
+.card .ico{
+  width:46px;height:46px;border-radius:13px;
+  display:grid;place-items:center;margin-bottom:22px;
+  background:linear-gradient(180deg, rgba(255,181,71,.18), rgba(217,119,6,.05));
+  border:1px solid rgba(216, 216, 216, 0.103);
+}
+.card h3{font-size:22px;letter-spacing:-.015em;margin-bottom:10px;font-weight:600}
+.card p{color:var(--ink-dim);font-size:14.5px;line-height:1.6}
+.card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.tag{
+  font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-dim);
+  padding:5px 9px;border-radius:6px;background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+}
+
+/* PROCESS */
+.process{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:48px;
+}
+.step{
+  padding:24px;border-radius:18px;border:1px solid var(--line);
+  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.005));
+  position:relative;overflow:hidden;
+}
+.step .num{
+  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent-2);
+  letter-spacing:.18em;
+}
+.step h4{margin-top:14px;font-size:18px;letter-spacing:-.01em;font-weight:600}
+.step p{margin-top:8px;color:var(--ink-dim);font-size:13.5px;line-height:1.55}
+
+/* STATS */
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:24px;
+  margin-top:80px;padding:32px;border-radius:24px;
+  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.005));
+  border:1px solid var(--line);
+}
+.stat .num{
+  font-size:clamp(32px,3.5vw,46px);font-weight:700;letter-spacing:-.02em;
+  background:linear-gradient(120deg,#fff,#ffb547);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.stat .lbl{margin-top:6px;color:var(--ink-dim);font-size:13px}
+
+/* CASES */
+.cases-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:56px}
+.case-card{
+  position:relative;padding:28px;border-radius:22px;overflow:hidden;
+  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
+  border:1px solid var(--line);transition:transform .35s, border-color .35s;
+}
+.case-card:hover{transform:translateY(-4px);border-color:rgba(255,181,71,.3)}
+.case-tag{
+  display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10.5px;
+  letter-spacing:.18em;text-transform:uppercase;color:#ffd27a;
+  padding:4px 10px;border-radius:6px;background:rgba(255,181,71,.08);
+  border:1px solid rgba(255,181,71,.2);margin-bottom:18px;
+}
+.case-card h3{font-size:22px;letter-spacing:-.015em;margin-bottom:8px;font-weight:600}
+.case-card .case-sub{color:var(--ink-dim);font-size:14px;line-height:1.55;margin-bottom:18px}
+.case-metrics{display:flex;gap:22px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.case-metric .v{
+  font-size:24px;font-weight:700;letter-spacing:-.02em;
+  background:linear-gradient(120deg,#fff,#ffb547);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.case-metric .l{font-size:11px;color:var(--ink-dim);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+
+/* PLANOS */
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+@media (max-width: 1100px){
+  .plans-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width: 640px){
+  .plans-grid{grid-template-columns:1fr}
+}
+.plan{
+  position:relative;padding:32px 22px;border-radius:24px;overflow:hidden;
+  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
+  border:1px solid var(--line);
+  transition:transform .35s, border-color .35s, box-shadow .35s;
+}
+.plan:hover{transform:translateY(-4px);border-color:rgba(255,181,71,.28)}
+.plan.popular{
+  border-color:rgba(255,181,71,.45);
+  background:linear-gradient(180deg, rgba(255,181,71,.06), rgba(217,119,6,.02));
+  box-shadow:0 20px 60px rgba(217,119,6,.15);
+}
+.plan .badge{
+  position:absolute;top:18px;right:18px;font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  padding:5px 10px;border-radius:999px;
+  background:linear-gradient(135deg,#d97706,#ffb547);color:#1a0a00;font-weight:700;
+}
+.plan h3{font-size:22px;letter-spacing:-.015em;margin-bottom:6px;font-weight:600}
+.plan .plan-sub{color:var(--ink-dim);font-size:13.5px;line-height:1.5;margin-bottom:22px}
+.plan .price{
+  display:flex;align-items:baseline;gap:6px;margin-bottom:6px;
+}
+.plan .price .v{
+  font-size:32px;font-weight:700;letter-spacing:-.02em;
+  background:linear-gradient(120deg,#fff,#ffd27a);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  white-space:nowrap;
+}
+.plan .price .u{font-size:13px;color:var(--ink-dim)}
+.plan .price-note{color:var(--ink-dim);font-size:12px;margin-bottom:24px}
+.plan ul{list-style:none;display:flex;flex-direction:column;gap:11px;margin-bottom:28px}
+.plan li{
+  display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:#d8cdb8;line-height:1.5;
+}
+.plan li::before{
+  content:"";flex-shrink:0;width:14px;height:14px;border-radius:50%;margin-top:3px;
+  background:radial-gradient(circle, #ffb547 30%, transparent 70%);
+  box-shadow:inset 0 0 0 1px rgba(255,181,71,.4);
+}
+.plan .plan-cta{
+  display:block;text-align:center;width:100%;padding:12px;border-radius:999px;
+  font-size:14px;font-weight:500;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
+  transition:all .25s;
+}
+.plan .plan-cta:hover{background:rgba(255,181,71,.1);border-color:rgba(255,181,71,.4)}
+.plan.popular .plan-cta{
+  background:linear-gradient(135deg,#d97706,#ffb547);color:#1a0a00;font-weight:600;border:none;
+  box-shadow:0 10px 30px rgba(217,119,6,.35);
+}
+
+/* SOBRE */
+.about-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;margin-top:56px}
+.about-card{
+  padding:36px;border-radius:24px;
+  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
+  border:1px solid var(--line);
+}
+.about-card h3{font-size:24px;letter-spacing:-.015em;margin-bottom:14px;font-weight:600}
+.about-card p{color:var(--ink-dim);font-size:15.5px;line-height:1.7;margin-bottom:14px}
+.values{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+.value{padding:18px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid var(--line)}
+.value h4{font-size:14px;color:#ffd27a;letter-spacing:-.01em;margin-bottom:6px;font-weight:600}
+.value p{color:var(--ink-dim);font-size:13px;line-height:1.55}
+
+/* PALESTRA & CONSULTORIA shared offer cards */
+.offer{
+  display:grid;grid-template-columns:1.2fr 1fr;gap:0;margin-top:56px;
+  border-radius:28px;overflow:hidden;
+  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
+  border:1px solid var(--line);
+}
+.offer .offer-body{padding:48px}
+.offer .offer-aside{
+  padding:48px;background:linear-gradient(180deg, rgba(255,181,71,.06), rgba(217,119,6,.02));
+  border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:20px;
+}
+.offer h3{font-size:28px;letter-spacing:-.02em;margin-bottom:14px;font-weight:600}
+.offer p{color:var(--ink-dim);font-size:15.5px;line-height:1.7}
+.offer .checks{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.offer .checks li{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:#d8cdb8;line-height:1.55}
+.offer .checks li::before{
+  content:"";flex-shrink:0;width:18px;height:18px;border-radius:50%;margin-top:1px;
+  background:radial-gradient(circle, #ffb547 30%, transparent 70%);
+  box-shadow:inset 0 0 0 1px rgba(255,181,71,.4);
+}
+.offer .aside-meta{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-dim);letter-spacing:.18em;text-transform:uppercase}
+.offer .aside-h{
+  font-size:34px;letter-spacing:-.02em;line-height:1.05;font-weight:700;
+  background:linear-gradient(120deg,#fff,#ffb547);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.offer .aside-l{color:var(--ink-dim);font-size:13.5px;line-height:1.55}
+
+/* DÚVIDAS / FAQ */
+.faq{margin-top:56px;display:flex;flex-direction:column;gap:10px}
+.faq-item{
+  border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.015));
+  border:1px solid var(--line);
+  transition:border-color .25s, background .25s;
+}
+.faq-item[open]{border-color:rgba(255,181,71,.3);background:linear-gradient(180deg, rgba(255,181,71,.05), rgba(255,255,255,.01))}
+.faq-item summary{
+  list-style:none;cursor:pointer;padding:20px 22px;
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  font-size:16px;font-weight:500;letter-spacing:-.01em;
+}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary .plus{
+  flex-shrink:0;width:26px;height:26px;border-radius:50%;
+  display:grid;place-items:center;
+  background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.25);
+  color:#ffb547;font-weight:300;font-size:18px;line-height:1;
+  transition:transform .3s ease,background .25s;
+}
+.faq-item[open] summary .plus{transform:rotate(45deg);background:rgba(255,181,71,.2)}
+.faq-item .faq-a{padding:0 22px 22px 22px;color:var(--ink-dim);font-size:14.5px;line-height:1.7}
+
+/* CONTACT */
+.contact{padding-bottom:200px}
+.contact-card{
+  position:relative;padding:64px;border-radius:32px;
+  background:linear-gradient(180deg, rgba(255,181,71,.05), rgba(217,119,6,.02));
+  border:1px solid rgba(255,181,71,.22);
+  overflow:hidden;
+}
+.contact-card::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(600px 300px at 80% 0%, rgba(255,181,71,.16), transparent 60%),
+    radial-gradient(500px 280px at 10% 110%, rgba(217,119,6,.10), transparent 60%);
+  pointer-events:none;
+}
+.contact-card h2{font-size:clamp(36px,4.5vw,56px);letter-spacing:-.03em;line-height:1.05;font-weight:700;max-width:14ch}
+.contact-card h2 .grad{background:linear-gradient(120deg,#fff,#ffb547);-webkit-background-clip:text;background-clip:text;color:transparent}
+.contact-card p{margin-top:16px;color:var(--ink-dim);max-width:520px;font-size:16px;line-height:1.6}
+.contact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:40px;position:relative;z-index:1}
+.contact-item{
+  display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:16px;
+  background:rgba(255,255,255,.03);border:1px solid var(--line);
+  transition:background .25s,border-color .25s,transform .25s;
+}
+.contact-item:hover{background:rgba(255,181,71,.07);border-color:rgba(255,181,71,.32);transform:translateY(-2px)}
+.contact-item .ci-ico{
+  width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;
+  background:linear-gradient(180deg, rgba(255,181,71,.18), rgba(217,119,6,.05));
+  border:1px solid rgba(255,181,71,.22);
+}
+.contact-item .ci-text{display:flex;flex-direction:column;line-height:1.2}
+.contact-item .ci-text small{font-size:11px;color:var(--ink-dim);letter-spacing:.1em;text-transform:uppercase}
+.contact-item .ci-text span{font-size:14.5px;margin-top:2px}
+
+footer{padding:60px 0;border-top:1px solid var(--line);color:var(--ink-dim);font-size:13px}
+footer .container{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+
+/* RESPONSIVE */
+@media (max-width:1080px){
+  .nav-links{gap:18px;font-size:13px}
+}
+@media (max-width:980px){
+  .nav-links a[data-secondary]{display:none}
+}
+@media (max-width:880px){
+  .utility-bar{font-size:11.5px;gap:10px}
+  .utility-bar .ub-hide-sm{display:none}
+  .nav-links{display:none}
+  .cards,.process,.stats,.contact-grid{grid-template-columns:1fr 1fr}
+  .plans-grid,.cases-grid{grid-template-columns:1fr}
+  .about-grid,.offer{grid-template-columns:1fr}
+  .offer .offer-body,.offer .offer-aside{padding:32px}
+  .offer .offer-aside{border-left:none;border-top:1px solid var(--line)}
+  .contact-card{padding:36px 24px}
+  .hero-meta{display:none}
+  section{padding:100px 0}
+}
+@media (max-width:560px){
+  .cards,.process,.stats,.contact-grid{grid-template-columns:1fr}
+  .values{grid-template-columns:1fr}
+  .case-metrics{flex-wrap:wrap;gap:14px}
+}
+</style>
+</head>
+<body>
+
+<!-- 3D STAGE -->
+<canvas id="stage"></canvas>
+<div class="scrim"></div>
+
+<!-- UTILITY BAR -->
+<div class="utility-bar">
+  <span class="ub-hide-sm"><span class="pulse"></span></span>
+  <span><strong>Agentes de IA 24/7</strong></span>
+  <span class="ub-sep">·</span>
+  <span class="ub-hide-sm">Implementação em <strong>7 dias</strong></span>
+  <span class="ub-sep ub-hide-sm">·</span>
+  <a class="ub-link" href="https://wa.me/+5581988073255" target="_blank" rel="noreferrer">Fale agora no WhatsApp →</a>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <a class="brand" href="#inicio">
+    <span class="brand-mark"></span>
+    <span>Projeto JOTA</span>
+  </a>
+  <div class="nav-links">
+    <a href="#inicio">Início</a>
+    <a href="#sobre">Sobre</a>
+    <a href="#solucao">Solução</a>
+    <a href="#cases">Cases</a>
+    <a href="#planos">Planos</a>
+    <a href="#palestra" data-secondary>Palestra</a>
+    <a href="#consultoria" data-secondary>Consultoria</a>
+    <a href="#duvidas">Dúvidas</a>
+    <a href="#contato">Contato</a>
+  </div>
+  <a class="btn btn-primary" href="#contato">Iniciar projeto →</a>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <section id="inicio" class="hero">
+    <div class="container">
+      <span class="hero-eyebrow"><span class="dot"></span> Automação · Dev · IA para RPA</span>
+      <h1>
+        Inteligência que <span class="grad">opera</span><br/>
+        por você.
+      </h1>
+      <p class="lede">
+        Construímos agentes, integrações e sistemas que pensam, decidem e executam, transformando processos repetitivos em fluxos vivos, autônomos e mensuráveis.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#contato">Falar com a JOTA</a>
+        <a class="btn" href="#servicos">Ver capacidades</a>
+      </div>
+    </div>
+    <div class="hero-meta">
+      <div class="line"><span class="pip"></span> NEURAL.AI.JOTA-7</div>
+      <div class="line">STATUS · ONLINE</div>
+      <div class="line">v.4.26.2026</div>
+    </div>
+    <div class="scroll-cue">
+      Role para ver
+      <span class="bar"></span>
+    </div>
+  </section>
+
+  <!-- SOBRE -->
+  <section id="sobre">
+    <div class="container">
+      <span class="section-label">Sobre</span>
+      <h2 class="section-title">Um operador. <span class="grad">Uma rede de sistemas.</span></h2>
+      <p class="section-sub">Projeto JOTA é o estúdio de João Pedro Araújo — engenheiro, automatizador e pesquisador aplicado em IA.</p>
+
+      <div class="about-grid">
+        <div class="about-card">
+          <h3>Por que JOTA</h3>
+          <p>Comecei automatizando rotinas internas que ninguém queria fazer — planilhas, conferências, mensagens. Percebi que cada tarefa repetida era um sistema esperando para nascer.</p>
+          <p>Hoje a JOTA constrói infraestrutura silenciosa para empresas que cresceram além das ferramentas no-code e ainda não querem o overhead de um time de engenharia interno.</p>
+          <p>Trabalho lado a lado com fundadores e operadores — sem PMs, sem reuniões cerimoniais, sem papelada. Código em produção é a entrega.</p>
+        </div>
+
+        <div>
+          <div class="values">
+            <div class="value"><h4>Direto ao ponto</h4><p>Diagnóstico em 1 sessão. Proposta em 48h. Sem floreio.</p></div>
+            <div class="value"><h4>Código próprio</h4><p>Você fica com tudo: repositório, infra, documentação. Zero lock-in.</p></div>
+            <div class="value"><h4>Operação real</h4><p>Não entrego protótipo. Entrego sistema rodando 24/7, monitorado.</p></div>
+            <div class="value"><h4>IA com critério</h4><p>LLM onde agrega valor — não onde só vira buzzword.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MORPH NARRATIVE -->
+  <section class="morph-stage">
+    <div class="container">
+      <h2>Do <span class="grad">humano</span> à <span class="grad">rede</span>.<br/>Da rede ao resultado.</h2>
+      <p>Cada nó é um processo. Cada conexão, uma decisão. A JOTA dissolve a operação manual e devolve clareza, escala e velocidade.</p>
+    </div>
+  </section>
+
+  <!-- SERVICES / SOLUÇÃO -->
+  <section id="solucao">
+    <span id="servicos" style="position:absolute;top:-100px"></span>
+    <div class="container">
+      <span class="section-label">Solução · Capacidades</span>
+      <h2 class="section-title">Três frentes. <span class="grad">Um sistema vivo.</span></h2>
+      <p class="section-sub">Não vendemos ferramentas. Construímos infraestrutura de inteligência sob medida para o seu negócio.</p>
+
+      <div class="cards">
+        <div class="card">
+          <div class="ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffb547" stroke-width="1.6"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <h3>Automação & RPA</h3>
+          <p>Robôs que executam tarefas operacionais 24/7 — em sistemas web, planilhas, ERPs, APIs e legados — com observabilidade e tolerância a erro.</p>
+          <div class="tags">
+            <span class="tag">Python</span><span class="tag">Make</span><span class="tag">n8n</span><span class="tag">UiPath</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffb547" stroke-width="1.6"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg>
+          </div>
+          <h3>Desenvolvimento Sob Medida</h3>
+          <p>Aplicações web, dashboards, APIs e integrações críticas. Stack moderna, performance real, código que escala junto com a operação.</p>
+          <div class="tags">
+            <span class="tag">Next.js</span><span class="tag">Node</span><span class="tag">PostgreSQL</span><span class="tag">Cloud</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffb547" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+          </div>
+          <h3>IA aplicada a RPA</h3>
+          <p>Agentes LLM acoplados a fluxos: extração de documentos, decisão contextual, atendimento, classificação e raciocínio sobre dados não estruturados.</p>
+          <div class="tags">
+            <span class="tag">Claude</span><span class="tag">GPT</span><span class="tag">Embeddings</span><span class="tag">Agents</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="num">~80%</div><div class="lbl">Redução em horas operacionais</div></div>
+        <div class="stat"><div class="num">24/7</div><div class="lbl">Execução autônoma</div></div>
+        <div class="stat"><div class="num">∞</div><div class="lbl">Integrações possíveis</div></div>
+        <div class="stat"><div class="num">2-6 sem</div><div class="lbl">Do diagnóstico ao deploy</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="processo">
+    <div class="container">
+      <span class="section-label">Como trabalhamos</span>
+      <h2 class="section-title">Um <span class="grad">protocolo</span> de quatro etapas.</h2>
+      <p class="section-sub">Sem mistério. Sem PowerPoint inflado. Da reunião ao robô em produção.</p>
+
+      <div class="process">
+        <div class="step"><div class="num">01 / DIAGNÓSTICO</div><h4>Mapeamos o gargalo</h4><p>Imersão de 1-2 sessões para entender processo, dados e dores reais — não as suspeitas.</p></div>
+        <div class="step"><div class="num">02 / DESENHO</div><h4>Arquitetamos o fluxo</h4><p>Definimos integrações, gatilhos, agentes, regras de negócio e métricas de sucesso.</p></div>
+        <div class="step"><div class="num">03 / BUILD</div><h4>Construímos & testamos</h4><p>Sprints curtas com entregas incrementais. Você acompanha o robô crescer em ambiente seguro.</p></div>
+        <div class="step"><div class="num">04 / DEPLOY</div><h4>Operação assistida</h4><p>Vai ao ar com monitoramento, alertas e suporte. Iteramos com base em dados reais de uso.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CASES -->
+  <section id="cases">
+    <div class="container">
+      <span class="section-label">Cases</span>
+      <h2 class="section-title">Sistemas que <span class="grad">transformam negócios.</span></h2>
+      <p class="section-sub">Projetos reais de sites, aplicações web e sistemas sob medida — entregues com código próprio, sem mistério.</p>
+
+      <div class="cases-grid">
+        <div class="case-card">
+          <span class="case-tag">Sistemas · Aplicações Web</span>
+          <h3>Site institucional com painel administrativo</h3>
+          <p class="case-sub">Site completo com CMS próprio, blog, formulários inteligentes, área de clientes e integração com WhatsApp — tudo gerenciável pelo cliente sem saber programar.</p>
+          <div class="case-metrics">
+            <div class="case-metric"><div class="v">100%</div><div class="l">Código próprio</div></div>
+            <div class="case-metric"><div class="v">3 sem</div><div class="l">Do briefing ao deploy</div></div>
+            <div class="case-metric"><div class="v">+35%</div><div class="l">Leads orgânicos</div></div>
+          </div>
+        </div>
+
+        <div class="case-card">
+          <span class="case-tag">Sistemas · Aplicações Web</span>
+          <h3>Aplicativo web para gestão empresarial</h3>
+          <p class="case-sub">Sistema completo sob medida com painel administrativo, cadastro de clientes, relatórios dinâmicos, autenticação e deploy em nuvem.</p>
+          <div class="case-metrics">
+            <div class="case-metric"><div class="v">100%</div><div class="l">Código próprio</div></div>
+            <div class="case-metric"><div class="v">4 sem</div><div class="l">Do briefing ao deploy</div></div>
+            <div class="case-metric"><div class="v">+40%</div><div class="l">Produtividade do time</div></div>
+          </div>
+        </div>
+
+        <div class="case-card">
+          <span class="case-tag">Sistemas · Consultoria</span>
+          <h3>Arquitetura e modernização de sistemas</h3>
+          <p class="case-sub">Consultoria técnica para reestruturar sistemas legados, escolha de stack moderna, integração com APIs e migração para infraestrutura em nuvem.</p>
+          <div class="case-metrics">
+            <div class="case-metric"><div class="v">2-6 sem</div><div class="l">Diagnóstico ao deploy</div></div>
+            <div class="case-metric"><div class="v">∞</div><div class="l">Integrações possíveis</div></div>
+            <div class="case-metric"><div class="v">+50%</div><div class="l">Performance da operação</div></div>
+          </div>
+        </div>
+
+        <div class="case-card">
+          <span class="case-tag">RPA · Automação com IA</span>
+          <h3>Agentes inteligentes contra retrabalho</h3>
+          <p class="case-sub">Robôs que eliminam tarefas repetitivas: conciliação de planilhas, extração de dados, disparo de mensagens, abertura de tickets e cruzamento de informações entre sistemas — tudo sem intervenção humana.</p>
+          <div class="case-metrics">
+            <div class="case-metric"><div class="v">−87%</div><div class="l">Retrabalho operacional</div></div>
+            <div class="case-metric"><div class="v">24/7</div><div class="l">Execução autônoma</div></div>
+            <div class="case-metric"><div class="v">99.4%</div><div class="l">Acuracidade</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANOS -->
+  <section id="planos">
+    <div class="container">
+      <span class="section-label">Planos</span>
+      <h2 class="section-title">Comece pequeno. <span class="grad">Cresça em loop.</span></h2>
+      <p class="section-sub">Três formatos de engajamento. Todos terminam em produção — não em apresentação.</p>
+
+      <div class="plans-grid">
+        <div class="plan">
+          <h3>Essencial</h3>
+          <p class="plan-sub">Um problema específico, do diagnóstico ao deploy.</p>
+          <div class="price"><span class="v">R$ 2.490</span><span class="u">/projeto</span></div>
+          <h5>ou R$ 690/mês</h5>
+          <h5>-------------</h5>
+          <ul>
+            <li>Diagnóstico e mapeamento do problema</li>
+            <li>Automação de até 2 processos</li>
+            <li>30 dias de suporte pós-deploy</li>
+            <li>Documentação técnica completa</li>
+          </ul>
+          <a class="plan-cta" href="#contato">Começar Essencial</a>
+        </div>
+
+        <div class="plan popular">
+          <span class="badge">Mais escolhido</span>
+          <h3>Avançado</h3>
+          <p class="plan-sub">Sistema completo com múltiplos fluxos e IA.</p>
+          <div class="price"><span class="v">R$ 3.590</span><span class="u">/projeto</span></div>
+          <h5>ou R$ 900/mês</h5>
+          <h5>-------------</h5>
+          <ul>
+            <li>Diagnóstico e mapeamento de processos</li>
+            <li>Automação de até 4 processos</li>
+            <li>Captação de leads e follow-up automático</li>
+            <li>CRM e Kanban automatizados</li>
+            <li>Squad sob demanda (2 devs) por 30 dias</li>
+            <li>60 dias de suporte pós-deploy</li>
+            <li>Documentação técnica completa</li>
+          </ul>
+          <a class="plan-cta" href="#contato">Começar Avançado</a>
+        </div>
+
+        <div class="plan">
+          <h3>Premium</h3>
+          <p class="plan-sub">Squad dedicado para evoluir sua infraestrutura.</p>
+          <div class="price"><span class="v">R$ 5.490</span><span class="u">/projeto</span></div>
+          <h5>ou R$ 1.290/mês</h5>
+          <h5>-------------</h5>
+          <ul>
+            <li>Diagnóstico e mapeamento de processos</li>
+            <li>Automação de até 7 processos</li>
+            <li>Captação de leads e follow-up automático</li>
+            <li>CRM e Kanban automatizados</li>
+            <li>Roadmap contínuo de automações</li>
+            <li>Reuniões semanais com o cliente</li>
+            <li>Acesso direto à liderança técnica</li>
+            <li>Squad sob demanda (1-3 devs) por 90 dias</li>
+            <li>90 dias de suporte pós-deploy</li>
+            <li>Documentação técnica completa</li>
+          </ul>
+          <a class="plan-cta" href="#contato">Começar Premium</a>
+        </div>
+                <div class="plan">
+          <h3>Operação</h3>
+          <p class="plan-sub">Squad dedicado para evoluir sua infraestrutura mês a mês.</p>
+          <div class="price"><span class="v">Sob consulta</span></div>
+          <p class="price-note">Mensal · contrato 6+ meses</p>
+          <ul>
+            <li>Todos beneficios dos planos Essencial, Avançado e Premium</li>
+            <li>Reuniões para acertar mais funcionalidades</li>
+          </ul>
+          <a class="plan-cta" href="#contato">Marcar reunião</a>
+        </div>
+      </div>
+    </div>
+    </div>
+    </div>
+
+
+  </section>
+
+  <!-- PALESTRA -->
+  <section id="palestra">
+    <div class="container">
+      <span class="section-label">Palestra</span>
+      <h2 class="section-title">Levo a JOTA para <span class="grad">o seu palco.</span></h2>
+      <p class="section-sub">Conteúdo técnico aplicado para times, eventos e empresas que querem entender (de verdade) o que está mudando.</p>
+
+      <div class="offer">
+        <div class="offer-body">
+          <h3>O que você leva pra casa</h3>
+          <p>Uma sessão de 45-90 minutos sobre IA aplicada, RPA moderno e como o trabalho do conhecimento está sendo redesenhado em tempo real — com exemplos reais de implementação, não só slides motivacionais.</p>
+          <ul class="checks">
+            <li>Cases reais de automação com IA — passo a passo, com tela e código</li>
+            <li>Mapa do que dá e do que <em>não dá</em> para automatizar hoje</li>
+            <li>Framework prático para o time identificar oportunidades internas</li>
+            <li>Q&A aberto · Material e gravação inclusos</li>
+          </ul>
+        </div>
+        <div class="offer-aside">
+          <div>
+            <div class="aside-meta">Formato</div>
+            <div class="aside-h" style="font-size:24px">Presencial · Online · Híbrido</div>
+            <div class="aside-l" style="margin-top:10px">Eventos corporativos, universidades, sprints de inovação, kickoffs.</div>
+          </div>
+          <div>
+            <div class="aside-meta">Investimento</div>
+            <div class="aside-h">A partir de R$ 4k</div>
+            <div class="aside-l" style="margin-top:6px">Conforme escopo, deslocamento e exclusividade.</div>
+          </div>
+          <a class="btn btn-primary" href="#contato" style="align-self:flex-start">Convidar para palestra</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONSULTORIA -->
+  <section id="consultoria">
+    <div class="container">
+      <span class="section-label">Consultoria</span>
+      <h2 class="section-title">Sessões diretas para <span class="grad">desbloquear decisões.</span></h2>
+      <p class="section-sub">Quando você não precisa de um robô — precisa de clareza para decidir o próximo passo de IA, automação ou stack.</p>
+
+      <div class="offer">
+        <div class="offer-body">
+          <h3>Para quem é</h3>
+          <p>Fundadores, gestores de operação e times de tecnologia que estão diante de uma decisão de arquitetura, escolha de stack, terceirização vs. interno, ou avaliação de fornecedor.</p>
+          <ul class="checks">
+            <li>Sessão de 60-90min, foco em problema específico</li>
+            <li>Diagnóstico técnico + recomendação por escrito</li>
+            <li>Roadmap de implementação em 3 horizontes (30 / 90 / 180 dias)</li>
+            <li>Acompanhamento por 14 dias via WhatsApp para perguntas pontuais</li>
+          </ul>
+        </div>
+        <div class="offer-aside">
+          <div>
+            <div class="aside-meta">Formato</div>
+            <div class="aside-h" style="font-size:24px">1:1 · 60-90min</div>
+            <div class="aside-l" style="margin-top:10px">Online via Meet/Zoom · gravação opcional · agenda em até 5 dias úteis.</div>
+          </div>
+          <div>
+            <div class="aside-meta">Investimento</div>
+            <div class="aside-h">R$ 980 / sessão</div>
+            <div class="aside-l" style="margin-top:6px">Pacote 3 sessões com 15% off.</div>
+          </div>
+          <a class="btn btn-primary" href="#contato" style="align-self:flex-start">Agendar consultoria</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DÚVIDAS / FAQ -->
+  <section id="duvidas">
+    <div class="container">
+      <span class="section-label">Dúvidas frequentes</span>
+      <h2 class="section-title">Antes de você <span class="grad">perguntar.</span></h2>
+      <p class="section-sub">As perguntas que mais aparecem nas primeiras conversas — respondidas em 30 segundos cada.</p>
+
+      <div class="faq">
+        <details class="faq-item">
+          <summary>Em quanto tempo o robô fica em produção? <span class="plus">+</span></summary>
+          <div class="faq-a">Sprints de 2-3 semanas. Builds completos em 4-6 semanas. Para escopos urgentes, conseguimos um piloto operando em 7 dias — o que aparece na barra superior do site não é marketing.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Vocês trabalham com qual stack? <span class="plus">+</span></summary>
+          <div class="faq-a">Python (foco), Node, TypeScript, n8n, Make, UiPath quando o cliente já usa, e LLMs via Anthropic/OpenAI. Banco: Postgres na maioria. Cloud: AWS, GCP, Cloudflare e Vercel. Stack é decidida pela operação, não por gosto pessoal.</div>
+        </details>
+        <details class="faq-item">
+          <summary>O código fica com quem? <span class="plus">+</span></summary>
+          <div class="faq-a">Sempre com você. Repositório no seu GitHub/GitLab, infraestrutura na sua conta cloud, credenciais sob seu controle. Zero lock-in proprietário.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Atendem fora do Brasil? <span class="plus">+</span></summary>
+          <div class="faq-a">Sim. Já entregamos para times nos EUA, Portugal e Argentina — toda comunicação async (Slack/WhatsApp/email) com syncs semanais em horário coordenado.</div>
+        </details>
+        <details class="faq-item">
+          <summary>E quando o robô quebra? <span class="plus">+</span></summary>
+          <div class="faq-a">Todo robô em produção sai com observabilidade (logs estruturados + alertas no canal que você preferir). Nos planos Sprint e Build, há janela de suporte gratuito; Operação inclui SLA contratual.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Substitui o time interno de TI? <span class="plus">+</span></summary>
+          <div class="faq-a">Não — complementa. A JOTA cobre o que o time interno não tem largura de banda para fazer agora. Quando o time interno se estrutura, fazemos handoff documentado.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contato" class="contact">
+    <div class="container">
+      <div class="contact-card">
+        <span class="section-label">Conversa</span>
+        <h2>Tem um processo que <span class="grad">deveria rodar sozinho?</span></h2>
+        <p>Conta o problema em uma frase — eu respondo com um caminho. Sem formulário gigante, sem CRM agressivo. Apenas um humano (por enquanto) do outro lado.</p>
+
+        <div class="contact-grid">
+          <a class="contact-item" href="https://wa.me/+5581988073255" target="_blank" rel="noreferrer">
+            <span class="ci-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffb547"><path d="M20.5 3.5A11.9 11.9 0 0 0 12 0C5.4 0 .1 5.3.1 11.9c0 2.1.6 4.1 1.6 5.9L0 24l6.4-1.7a11.9 11.9 0 0 0 5.6 1.4h.1c6.6 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.5-8.3zM12 21.6a9.6 9.6 0 0 1-4.9-1.3l-.4-.2-3.7 1 1-3.6-.2-.4a9.6 9.6 0 1 1 17.8-5.2 9.6 9.6 0 0 1-9.6 9.7zm5.5-7.2c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7 0-.3-.2-1.2-.5-2.3-1.4-.9-.7-1.4-1.7-1.6-2-.2-.3 0-.5.1-.7l.5-.5c.2-.2.2-.4.3-.6 0-.2 0-.5-.1-.7l-1-2.2c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.5.1-.8.3-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.2 3.3 5.3 4.6.7.3 1.3.5 1.8.6.7.2 1.4.2 2 .1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.3-.6-.5z"/></svg></span>
+            <span class="ci-text"><small>WhatsApp</small><span>Mensagem direta</span></span>
+          </a>
+
+          <a class="contact-item" href="mailto:jpaproff@gmail.com">
+            <span class="ci-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffb547" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6l9 7 9-7"/></svg></span>
+            <span class="ci-text"><small>Email</small><span>jpaproff@gmail.com</span></span>
+          </a>
+
+          <a class="contact-item" href="https://www.linkedin.com/in/jo%C3%A3o-pedro-ara%C3%BAjo-7a7551248/" target="_blank" rel="noreferrer">
+            <span class="ci-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffb547"><path d="M22.2 0H1.8C.8 0 0 .8 0 1.8v20.4C0 23.2.8 24 1.8 24h20.4c1 0 1.8-.8 1.8-1.8V1.8c0-1-.8-1.8-1.8-1.8zM7.1 20.5H3.6V9h3.5v11.5zM5.4 7.4a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm15.1 13.1H17V14.9c0-1.4 0-3.1-1.9-3.1s-2.2 1.5-2.2 3v5.7H9.4V9H13v1.6h.1a4 4 0 0 1 3.5-1.9c3.7 0 4.4 2.4 4.4 5.6v6.2z"/></svg></span>
+            <span class="ci-text"><small>LinkedIn</small><span>Perfil profissional</span></span>
+          </a>
+
+          <a class="contact-item" href="https://www.instagram.com/jota.7oficial" target="_blank" rel="noreferrer">
+            <span class="ci-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffb547" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="#ffb547"/></svg></span>
+            <span class="ci-text"><small>Instagram</small><span>jota.7oficial</span></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <span>© 2025 Projeto JOTA · Automação · Desenvolvimento · IA</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em">BUILT · LIVE · NEURAL</span>
+  </div>
+</footer>
+
+<!-- THREE.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  // ====== Three.js setup ======
+  const canvas = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  camera.position.set(0, 0.2, 5.2);
+
+  function resize(){
+    const w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w/h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // ====== Generate humanoid silhouette points ======
+  const N = 520; // points
+  const manPos = new Float32Array(N*3);
+  const netPos = new Float32Array(N*3);
+
+  // Pseudo random seed
+  let seed = 12345;
+  function rand(){
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed/233280;
+  }
+
+  // Body part definitions (parametric volumes)
+  // returns a random point inside given part
+  function pointInSphere(cx,cy,cz,r){
+    let x,y,z,d;
+    do{
+      x = (rand()*2-1)*r; y = (rand()*2-1)*r; z = (rand()*2-1)*r;
+      d = x*x+y*y+z*z;
+    }while(d>r*r);
+    return [cx+x,cy+y,cz+z];
+  }
+  function pointInEllipsoid(cx,cy,cz,rx,ry,rz){
+    let x,y,z,d;
+    do{
+      x=(rand()*2-1); y=(rand()*2-1); z=(rand()*2-1);
+      d = x*x+y*y+z*z;
+    }while(d>1);
+    return [cx+x*rx, cy+y*ry, cz+z*rz];
+  }
+  function pointInCapsule(ax,ay,az,bx,by,bz,r){
+    const t = rand();
+    const cx = ax+(bx-ax)*t, cy=ay+(by-ay)*t, cz=az+(bz-az)*t;
+    return pointInSphere(cx,cy,cz,r);
+  }
+
+  // Silhouette: head, neck, torso, arms (down), legs
+  // Y up. Centered around origin, height ~ 3.2
+  const parts = [
+    {w:60, fn:()=>pointInSphere(0,1.55,0,0.30)},                           // head
+    {w:18, fn:()=>pointInCapsule(0,1.18,0, 0,1.32,0, 0.13)},               // neck
+    {w:140, fn:()=>pointInEllipsoid(0,0.45,0, 0.55,0.7,0.28)},             // torso
+    {w:35, fn:()=>pointInEllipsoid(0,1.05,0, 0.65,0.18,0.25)},             // shoulders
+    {w:55, fn:()=>pointInCapsule(0.55,0.95,0,  0.78,-0.05,0, 0.13)},        // R upper+lower arm
+    {w:55, fn:()=>pointInCapsule(-0.55,0.95,0, -0.78,-0.05,0, 0.13)},       // L arm
+    {w:30, fn:()=>pointInSphere(0.82,-0.18,0, 0.13)},                       // R hand
+    {w:30, fn:()=>pointInSphere(-0.82,-0.18,0, 0.13)},                      // L hand
+    {w:55, fn:()=>pointInEllipsoid(0,-0.18,0, 0.42,0.22,0.28)},             // hips
+    {w:75, fn:()=>pointInCapsule(0.18,-0.35,0,  0.20,-1.55,0, 0.16)},       // R leg
+    {w:75, fn:()=>pointInCapsule(-0.18,-0.35,0, -0.20,-1.55,0, 0.16)},      // L leg
+    {w:25, fn:()=>pointInEllipsoid(0.22,-1.62,0.05, 0.22,0.06,0.14)},       // R foot
+    {w:25, fn:()=>pointInEllipsoid(-0.22,-1.62,0.05, 0.22,0.06,0.14)},      // L foot
+  ];
+  // Build cumulative weights
+  const totalW = parts.reduce((s,p)=>s+p.w,0);
+  for(let i=0;i<N;i++){
+    const r = rand()*totalW;
+    let acc=0, picked=parts[0];
+    for(const p of parts){ acc+=p.w; if(r<=acc){picked=p;break;} }
+    const [x,y,z] = picked.fn();
+    manPos[i*3]=x; manPos[i*3+1]=y; manPos[i*3+2]=z;
+  }
+
+  // ====== Generate neural network distribution (sphere shell + brainy clusters) ======
+  for(let i=0;i<N;i++){
+    // Sphere shell with thickness, slight horizontal stretch
+    const r = 1.6 + rand()*0.55;
+    const u = rand()*2-1;
+    const phi = rand()*Math.PI*2;
+    const sq = Math.sqrt(1-u*u);
+    let x = r*sq*Math.cos(phi);
+    let y = r*u*0.85;
+    let z = r*sq*Math.sin(phi)*0.7;
+    // Mild perturbation for organic feel
+    x += (rand()-.5)*0.15; y += (rand()-.5)*0.15; z += (rand()-.5)*0.15;
+    netPos[i*3]=x; netPos[i*3+1]=y; netPos[i*3+2]=z;
+  }
+
+  // ====== Points (vertices) ======
+  const geom = new THREE.BufferGeometry();
+  const livePos = new Float32Array(N*3);
+  livePos.set(manPos);
+  geom.setAttribute('position', new THREE.BufferAttribute(livePos, 3));
+
+  // Custom point sprite for soft glow
+  function makeSprite(){
+    const c = document.createElement('canvas'); c.width=64; c.height=64;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(32,32,0, 32,32,32);
+    g.addColorStop(0,'rgba(255,240,210,1)');
+    g.addColorStop(.25,'rgba(255,181,71,.9)');
+    g.addColorStop(.6,'rgba(217,119,6,.28)');
+    g.addColorStop(1,'rgba(120,45,0,0)');
+    ctx.fillStyle=g; ctx.fillRect(0,0,64,64);
+    return new THREE.CanvasTexture(c);
+  }
+  const spriteTex = makeSprite();
+  const pointsMat = new THREE.PointsMaterial({
+    size:0.08, map:spriteTex, transparent:true,
+    depthWrite:false, blending:THREE.AdditiveBlending,
+    color:0xffffff, sizeAttenuation:true,
+  });
+  const points = new THREE.Points(geom, pointsMat);
+  scene.add(points);
+
+  // ====== Connection lines (computed from current positions in network state) ======
+  // Pre-compute neighbor pairs in NETWORK state to keep stable
+  const MAX_PAIRS = 900;
+  const pairs = [];
+  const threshold = 0.55;
+  for(let i=0;i<N;i++){
+    let count = 0;
+    for(let j=i+1;j<N;j++){
+      const dx = netPos[i*3]-netPos[j*3];
+      const dy = netPos[i*3+1]-netPos[j*3+1];
+      const dz = netPos[i*3+2]-netPos[j*3+2];
+      const d2 = dx*dx+dy*dy+dz*dz;
+      if(d2<threshold*threshold){
+        pairs.push(i,j);
+        count++;
+        if(count>=4) break; // cap per-node
+      }
+    }
+    if(pairs.length/2 >= MAX_PAIRS) break;
+  }
+  const P = pairs.length/2;
+  const linePos = new Float32Array(P*2*3);
+  const lineGeom = new THREE.BufferGeometry();
+  lineGeom.setAttribute('position', new THREE.BufferAttribute(linePos,3));
+  const lineMat = new THREE.LineBasicMaterial({
+    color:0xffb547, transparent:true, opacity:0,
+    blending:THREE.AdditiveBlending, depthWrite:false,
+  });
+  const lines = new THREE.LineSegments(lineGeom, lineMat);
+  scene.add(lines);
+
+  // Background floating particles (parallax)
+  const bgN = 220;
+  const bgGeom = new THREE.BufferGeometry();
+  const bgPos = new Float32Array(bgN*3);
+  for(let i=0;i<bgN;i++){
+    bgPos[i*3]   = (Math.random()*2-1)*8;
+    bgPos[i*3+1] = (Math.random()*2-1)*5;
+    bgPos[i*3+2] = -2 - Math.random()*5;
+  }
+  bgGeom.setAttribute('position', new THREE.BufferAttribute(bgPos,3));
+  const bgMat = new THREE.PointsMaterial({
+    size:0.025, map:spriteTex, transparent:true, opacity:.55,
+    blending:THREE.AdditiveBlending, depthWrite:false, color:0xffd9a0,
+  });
+  const bgPoints = new THREE.Points(bgGeom, bgMat);
+  scene.add(bgPoints);
+
+  // ====== Scroll-driven progress ======
+  let progress = 0; // 0 = man, 1 = neural network
+  let target = 0;
+
+  function updateProgress(){
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const s = Math.max(0, Math.min(1, window.scrollY / max));
+    // Reshape: hold man until ~0.05, full network by ~0.55
+    const t = THREE.MathUtils.smoothstep(s, 0.05, 0.55);
+    target = t;
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  updateProgress();
+
+  // Mouse parallax
+  const mouse = {x:0, y:0};
+  window.addEventListener('mousemove', (e)=>{
+    mouse.x = (e.clientX/window.innerWidth)*2-1;
+    mouse.y = (e.clientY/window.innerHeight)*2-1;
+  }, {passive:true});
+
+  // ====== Easing ======
+  function smooth(a,b,k){ return a+(b-a)*k; }
+
+  // ====== Animation loop ======
+  const clock = new THREE.Clock();
+  function tick(){
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+
+    progress = smooth(progress, target, 0.06);
+
+    // Update positions: lerp + small breathing/swirl noise
+    const posAttr = geom.attributes.position;
+    for(let i=0;i<N;i++){
+      const i3 = i*3;
+      const ax = manPos[i3], ay = manPos[i3+1], az = manPos[i3+2];
+      const bx = netPos[i3], by = netPos[i3+1], bz = netPos[i3+2];
+
+      // Subtle per-point noise for "alive" feel
+      const phase = i * 0.37;
+      const breath = Math.sin(t*1.4 + phase) * 0.012;
+      const sway   = Math.cos(t*0.9 + phase*0.5) * 0.012;
+
+      // Stagger: each point morphs at slightly different rate
+      const offset = (i / N) * 0.35;
+      const p = THREE.MathUtils.smoothstep(progress, offset*0.8, 0.6 + offset*0.4);
+
+      // Light radial outward push during morph for "explosion" feel
+      const burst = Math.sin(p * Math.PI) * 0.18;
+      const dirx = bx, diry = by, dirz = bz;
+      const dl = Math.hypot(dirx,diry,dirz) || 1;
+
+      const x = ax + (bx-ax)*p + (dirx/dl)*burst*0.4 + sway;
+      const y = ay + (by-ay)*p + (diry/dl)*burst*0.4 + breath;
+      const z = az + (bz-az)*p + (dirz/dl)*burst*0.4;
+
+      livePos[i3]   = x;
+      livePos[i3+1] = y;
+      livePos[i3+2] = z;
+    }
+    posAttr.needsUpdate = true;
+
+    // Update line endpoints (use livePos)
+    for(let k=0;k<P;k++){
+      const a = pairs[k*2], b = pairs[k*2+1];
+      linePos[k*6]   = livePos[a*3];
+      linePos[k*6+1] = livePos[a*3+1];
+      linePos[k*6+2] = livePos[a*3+2];
+      linePos[k*6+3] = livePos[b*3];
+      linePos[k*6+4] = livePos[b*3+1];
+      linePos[k*6+5] = livePos[b*3+2];
+    }
+    lineGeom.attributes.position.needsUpdate = true;
+
+    // Lines fade in as morph progresses
+    lineMat.opacity = THREE.MathUtils.smoothstep(progress, 0.25, 0.85) * 0.55;
+    pointsMat.size = 0.07 + (1-progress)*0.02;
+    pointsMat.opacity = 0.95 - progress*0.15;
+
+    // Rotate the whole formation (more once it's the network)
+    const rot = progress * 0.55;
+    const targetY = Math.sin(t*0.18) * 0.3 + rot * (t*0.08);
+    points.rotation.y = THREE.MathUtils.lerp(points.rotation.y, targetY + mouse.x*0.25, 0.06);
+    points.rotation.x = THREE.MathUtils.lerp(points.rotation.x, mouse.y*0.12, 0.06);
+    lines.rotation.copy(points.rotation);
+
+    // Slight camera drift
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, mouse.x*0.25, 0.04);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, 0.2 - mouse.y*0.12, 0.04);
+    camera.lookAt(0, progress*0.05, 0);
+
+    // Background drift
+    bgPoints.rotation.y = t*0.02;
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>
